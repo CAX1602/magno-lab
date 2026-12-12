@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>磁吊物理实验台 MAGNO LAB · 电磁支臂交互沙盒</title>
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb020"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs>
+        <path d="M10 6h8v18a6 6 0 0 0 12 0V6h8v18a14 14 0 0 1-28 0Z" fill="url(#lgA)"/>
+        <rect x="10" y="6" width="8" height="7" fill="#35e0ff"/><rect x="30" y="6" width="8" height="7" fill="#ff3d7e"/>
+        <rect x="14" y="34" width="20" height="10" rx="2" fill="#24405a" stroke="#35e0ff" stroke-width="1.6"/>
+        <path d="M18 39h12" stroke="#86ff5e" stroke-width="2"/>
+      </svg>
+      <div class="brand-t"><strong>磁吊物理实验台</strong><span>MAGNO LAB · 交互沙盒 v2</span></div>
+    </div>
+    <div class="hud-mid">
+      <div class="chip chip-time" title="实验计时"><span class="chip-k">T</span><span id="timeText" class="mono">00:00.0</span></div>
+      <div class="chip" title="活动刚体数"><span class="chip-k">刚体</span><span id="bodyText" class="mono">0</span></div>
+      <div class="chip chip-obj" title="追踪体速度"><span class="chip-k">|v|</span><span id="velText" class="mono">0.0 m/s</span></div>
+      <div class="chip chip-fps" title="渲染帧率"><span class="chip-k">FPS</span><span id="fpsText" class="mono">60</span></div>
+    </div>
+    <div class="hud-actions">
+      <button id="btnPause" class="hbtn" title="暂停 / 继续 (P)">暂停</button>
+      <button id="btnStep" class="hbtn" title="单步推进 (.)">单步</button>
+      <button id="btnUndo" class="hbtn" title="撤销场景变更 (Ctrl+Z)">撤销</button>
+      <button id="btnReset" class="hbtn" title="重置当前实验 (R)">重置</button>
+      <button id="btnData" class="hbtn hbtn-data" title="遥测面板">数据</button>
+      <button id="btnHelp" class="hbtn" title="操作与物理说明 (H)">说明</button>
+      <button id="btnSound" class="hbtn hbtn-icon" title="声音开关 (M)" aria-label="声音开关">
+        <svg viewBox="0 0 24 24" class="i"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><g id="sndWaves" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></g><path id="sndMute" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" style="display:none"/></svg>
+      </button>
+      <button id="btnPanel" class="hbtn hbtn-panel" title="控制台">控制台</button>
+    </div>
+  </header>
+
+  <nav id="rail" aria-label="工具栏"></nav>
+
+  <main id="stage">
+    <canvas id="game"></canvas>
+    <div id="inspector" class="inspector">
+      <h4>追踪体 <span class="p-sub">PROBE</span></h4>
+      <div class="ins-name" id="insName">—</div>
+      <div class="ins-grid">
+        <div><span>质量</span><b id="insMass" class="mono">—</b></div>
+        <div><span>速度</span><b id="insVel" class="mono">—</b></div>
+        <div><span>角度</span><b id="insAng" class="mono">—</b></div>
+        <div><span>动能</span><b id="insKe" class="mono">—</b></div>
+        <div><span>磁性</span><b id="insMag">—</b></div>
+        <div><span>状态</span><b id="insState">—</b></div>
+      </div>
+    </div>
+    <div id="hint" class="hint"></div>
+    <div id="toasts"></div>
+    <div id="touch">
+      <div class="t-left"><button class="tbtn" id="tLeft" aria-label="左移">◀</button><button class="tbtn" id="tRight" aria-label="右移">▶</button></div>
+      <div class="t-right"><button class="tbtn t-mag" id="tMag" aria-label="电磁铁">磁</button></div>
+    </div>
+  </main>
+
+  <aside id="console">
+    <div class="p-head"><h2>实验控制台</h2><span class="p-sub">LIVE PARAMETERS · 拖动即生效</span></div>
+    <div class="p-scroll" id="consoleBody"></div>
+  </aside>
+
+  <section id="telemetry">
+    <div class="tel-charts"><canvas id="charts"></canvas>
+      <div class="tel-legend">
+        <span class="lg-c">追踪体速度</span><span class="lg-a">系统总动能</span><span class="lg-g">追踪体高度</span>
+        <span class="rp-bar">
+          <button id="rpRec" class="rp-btn on" title="录制开关：12 秒环形缓冲">录</button>
+          <button id="rpEnter" class="rp-btn" title="进入 / 退出碰撞回放">回放</button>
+          <input id="rpTimeline" type="range" min="0" max="1" step="1" value="0" disabled title="回放时间轴">
+          <select id="rpSpeed" class="rp-sel" title="回放速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </span>
+      </div>
+    </div>
+    <div class="tel-throw" id="throwCard">
+      <h3>抛投分析 <span class="p-sub">THROW TELEMETRY</span></h3>
+      <div class="tw-grid">
+        <div><span>初速</span><b id="twV" class="mono">—</b></div>
+        <div><span>仰角</span><b id="twA" class="mono">—</b></div>
+        <div><span>射程</span><b id="twR" class="mono">—</b></div>
+        <div><span>顶点高度</span><b id="twH" class="mono">—</b></div>
+        <div><span>滞空</span><b id="twT" class="mono">—</b></div>
+      </div>
+      <p class="tw-tip" id="twTip">吸住货物后甩动鼠标再松手即可抛投；开启「轨迹预测」可提前看到落点。</p>
+    </div>
+    <div class="tel-log"><h3>事件日志 <span class="p-sub">EVENT LOG</span></h3><div id="log" class="log-scroll"></div></div>
+  </section>
+</div>
+
+<div id="overlay" hidden><div id="modal" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+
+<script src="vendor/matter.min.js"></script>
+<script src="game.js?v=3"></script>
+</body>
+</html>
