@@ -2,6 +2,8 @@
 
 > 把小学 4399 上《卡车装载》的电磁支臂手感，重做成一台**能出数据、能回放、能存档**的在线刚体物理实验台。
 
+**在线试玩**：<https://cax1602.github.io/magno-lab/> （GitHub Pages，免安装）· [仓库地址](https://github.com/CAX1602/magno-lab)
+
 一个文件夹、零构建、离线双击即玩。matter.js 刚体引擎之上是全自绘 Canvas 渲染与全代码合成音效；
 甩箱抛投不是手感玄学——**轨迹预测虚线与真实首次接触落点实测误差 0.04–0.37 m**，每次抛投的初速 / 仰角 / 射程 / 滞空都进遥测。
 
@@ -98,10 +100,10 @@ docs/preview.jpg    桌面预览（抛投标定）
 docs/mobile.jpg     移动端预览
 ```
 
-## 部署到 GitHub Pages
+## 在线演示（GitHub Pages 已启用）
 
-仓库 Settings → Pages → Source 选 `GitHub Actions` 或 `Deploy from a branch (main / root)`，保存后即为在线可玩链接。
-（纯静态、无后端，任意静态托管均可。）
+本仓库已启用 Pages（`main / root` 直接部署），在线地址：<https://cax1602.github.io/magno-lab/> 。
+推送新提交后自动重新构建（约几十秒）。纯静态、无后端，亦可迁移到任意静态托管。
 
 ## 质量保障
 
